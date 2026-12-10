@@ -24,7 +24,7 @@ def cat(name: str):
     if os.path.exists(f"images/{name}.png"):
         return FileResponse(f'images/{name}.png')
     else:
-        return HTTPException(status_code=404, detail="고른 이미지가 없습니다.")
+        raise HTTPException(status_code=404, detail="고른 이미지가 없습니다.")
 
 
 @app.get("/tables/attendance_reward")
