@@ -25,6 +25,15 @@ def register(body: AccountRequest):
     return {"result": True}
 
 
+@app.post("/auth/login")
+def login(body: AccountRequest):
+    # 없거나 틀린 계정은 401로 변환한다.
+    if accounts.get(body.email) != body.password:
+        raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
+
+    return {"email": body.email}
+
+
 @app.get("/")
 def root():
     return "이것은 카피바라 서버입니다."
