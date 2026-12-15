@@ -60,11 +60,10 @@ def attendance_reward():
                 "amount": int(row["amount"])
             })
 
-    return ({"data": rewards}
-
-            @ app.get("/tables/roulette_reward"))
+    return {"data": rewards}
 
 
+@app.get("/tables/roulette_reward")
 def roulette_reward():
     rewards = []
     with open('tables/RouletteTable.csv') as file:
