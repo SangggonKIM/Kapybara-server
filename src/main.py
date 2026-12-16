@@ -6,9 +6,22 @@ from starlette.responses import FileResponse
 from pydantic import BaseModel
 
 accounts = {}
+
+# 플레이어 데이터
+player = {}
+
 # 서버 하나를 대표하는 앱 객체
 app = FastAPI()
 
+@app.get("/player")
+def get_currency():
+    return player
+
+@app.post("/player")
+def save_currency(player_data: dict):
+    player.clear()
+    player.update(player_data)
+    return player
 
 # 회원가입 또는 로그인 요청 POST 데이터
 class AccountRequest(BaseModel):
@@ -27,9 +40,13 @@ def register(body: AccountRequest):
 
 @app.post("/auth/login")
 def login(body: AccountRequest):
-    # 없거나 틀린 계정은 401로 변환한다.
-    if accounts.get(body.email) != body.password:
-        raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
+    # 가입되지 않은 이메일은 404로 돌려준다.
+    if body.email not in accounts:
+        raise HTTPException(status_code=404, detail="가입되지 않은 이메일입니다.")
+
+    # 비밀번호가 틀리면 401로 돌려준다.
+    if accounts[body.email] != body.password:
+        raise HTTPException(status_code=401, detail="비밀번호가 올바르지 않습니다.")
 
     return {"email": body.email}
 
