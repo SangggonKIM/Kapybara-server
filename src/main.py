@@ -2,7 +2,6 @@
 import csv
 import os
 
-import result
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -50,8 +49,11 @@ def get_current_user(credentials=Depends(bearer_scheme)):
         # 위조되었거나 만료된 토큰이면 401로 돌려준다.
         raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
 
-    # 있다면? 누구 이메일인지 반환
-    return {"user_id": result.user.id}
+    if response is None or response.user is None:
+        raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
+
+    # 있다면? 누구인지 사용자 ID를 반환
+    return {"user_id": response.user.id}
 
 
 
@@ -63,7 +65,7 @@ def get_player(user=Depends(get_current_user)):
     result = (client.table("player_data")   # 해당 테이블에서
     .select("data")                         # 해당 컬럼의 데이터를 선택
     .eq("user_id", user["user_id"]) # 유저 ID가 같은것만
-    .excute())
+    .execute())
 
     if not result.data:
         return {}
