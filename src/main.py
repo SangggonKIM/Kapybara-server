@@ -3,7 +3,6 @@ import csv
 import os
 import secrets
 
-import result
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,8 +31,6 @@ class Settings(BaseSettings):
     supabase_publishable_key: str
 
 settings = Settings()
-print(settings.supabase_url)
-print(settings.supabase_publishable_key)
 
 from supabase import create_client
 
@@ -77,17 +74,21 @@ def register(body: AccountRequest):
     client = make_supabase_client()
 
     try:
-        client.auth.sign_up({
+        result = client.auth.sign_up({
             "email": body.email,
             "password": body.password
         })
     except AuthApiError as error:
         # 중복된 계정이면 에러코드 400과 이유를 반환한다.
         if error.code == "user_already_exists":
-            raise HTTPException(status_code=401, detail="이미 가입된 이메일입니다.")
+            raise HTTPException(status_code=400, detail="이미 가입된 이메일입니다.")
         raise
 
-    return {"email": body.email, "access_token": result.sesstion.access_token}
+    # 이메일 인증을 켜두면 가입 직후에는 세션이 없으므로 토큰 없이 돌려준다.
+    if result.session is None:
+        return {"email": body.email, "access_token": None}
+
+    return {"email": body.email, "access_token": result.session.access_token}
 
 
 @app.post("/auth/login")

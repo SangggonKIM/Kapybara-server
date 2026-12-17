@@ -300,7 +300,6 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "pydantic-settings" },
-    { name = "result" },
     { name = "supabase" },
     { name = "uvicorn" },
 ]
@@ -309,7 +308,6 @@ dependencies = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.166.0" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
-    { name = "result", specifier = ">=0.17.0" },
     { name = "supabase", specifier = ">=2.34.2" },
     { name = "uvicorn", specifier = ">=0.56.0" },
 ]
@@ -669,15 +667,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/9d/e4/c99cf1e095510970785d03c3bbee3abad5ca89d7f8734f2e032c497a7fff/realtime-2.34.2.tar.gz", hash = "sha256:b409f14b1bbcf52e4d6096cc432ead861d90d5ef53155ac9da67875ef1f35281", size = 24730, upload-time = "2026-12-15T09:05:38.07Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ea/88/f7ba17f1b0da45099ed66488f2a10d3da5c5fe1201955bb3bf239993e510/realtime-2.34.2-py3-none-any.whl", hash = "sha256:f38e14f674086a57c8f51cfad1d0eeea16c094cb107c096309f9084b08b61e4a", size = 27378, upload-time = "2026-12-15T09:05:32.937Z" },
-]
-
-[[package]]
-name = "result"
-version = "0.17.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a3/47/2175be65744aa4d8419c27bd3a7a7d65af5bcad7a4dc6a812c00778754f0/result-0.17.0.tar.gz", hash = "sha256:b73da420c0cb1a3bf741dbd41ff96dedafaad6a1b3ef437a9e33e380bb0d91cf", size = 20180, upload-time = "2024-06-02T16:39:54.51Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e2/90/19110ce9374c3db619e2df0816f2c58e4ddc5cdad5f7284cd81d8b30b7cb/result-0.17.0-py3-none-any.whl", hash = "sha256:49fd668b4951ad15800b8ccefd98b6b94effc789607e19c65064b775570933e8", size = 11689, upload-time = "2024-06-02T16:39:52.715Z" },
 ]
 
 [[package]]
