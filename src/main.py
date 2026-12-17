@@ -1,23 +1,19 @@
 ﻿# FastAPI는 파이썬에서 API 서버를 빠르게 만들어 주는 프레임워크
 import csv
 import os
-import secrets
 
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from starlette.responses import FileResponse
 from pydantic import BaseModel
-from supabase_auth.errors import AuthApiError
+from supabase_auth.errors import AuthApiError, AuthError
 
 # 서버 하나를 대표하는 앱 객체
 app = FastAPI()
 
 # 플레이어 데이터
 players = {}
-
-# 토큰(=열쇠) -> (로그인 성공하면) 내가 누구인지 신분을 증명할 수 있도록 서버가 발급 해주는 문자열
-tokens = {}
 
 # HTTP(S) Request에서 헤더에 있는 "Bearer"를 의미
 bearer_scheme = HTTPBearer()
@@ -43,11 +39,20 @@ def make_supabase_client():
 
 # 토큰을 검사해서 누구 이메일인지 알아내는 함수
 def get_current_user(credentials=Depends(bearer_scheme)):
-    if credentials is None or credentials.credentials not in tokens:
+    # 수파베이스에 토큰을 보내서 진짜 로그인한 사용자인지 확인한다.
+    client = make_supabase_client()
+
+    try:
+        response = client.auth.get_user(credentials.credentials)
+    except AuthError:
+        # 위조되었거나 만료된 토큰이면 401로 돌려준다.
+        raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
+
+    if response is None or response.user is None:
         raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
 
     # 있다면? 누구 이메일인지 반환
-    return {"email": tokens[credentials.credentials]}
+    return {"email": response.user.email}
 
 
 
