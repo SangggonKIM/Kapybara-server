@@ -53,7 +53,12 @@ def register(body: AccountRequest):
     if body.email in accounts:
         raise HTTPException(status_code=400, detail="이미 가입된 이메일입니다.")
     accounts[body.email] = body.password
-    return {"result": True}
+
+    # 시크릿 모듈을 이용해서 어려운 16글자 토큰을 만든다.
+    token = secrets.token_hex(16)
+    tokens[token] = body.email # 누구의 것인지 저장
+
+    return {"email": body.email, "access_token": token}
 
 
 @app.post("/auth/login")
