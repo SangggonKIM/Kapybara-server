@@ -52,15 +52,23 @@ def get_current_user(credentials=Depends(bearer_scheme)):
     if response is None or response.user is None:
         raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
 
-    # 있다면? 누구인지 사용자 ID를 반환
-    return {"user_id": response.user.id}
+    # 있다면? 누구인지 사용자 ID와, 테이블 접근에 쓸 토큰을 반환
+    return {"user_id": response.user.id, "token": credentials.credentials}
+
+
+# 로그인한 사용자의 권한으로 테이블에 접근하는 수파베이스 클라이언트
+# (토큰을 실어 보내야 RLS 정책에서 auth.uid()로 사용자를 알 수 있다.)
+def make_user_supabase_client(token: str):
+    client = make_supabase_client()
+    client.postgrest.auth(token)
+    return client
 
 
 
 @app.get("/player")
 def get_player(user=Depends(get_current_user)):
-    # 수파베이스 연결
-    client = make_supabase_client()
+    # 수파베이스 연결 (로그인한 사용자 권한)
+    client = make_user_supabase_client(user["token"])
 
     result = (client.table("player_data")   # 해당 테이블에서
     .select("data")                         # 해당 컬럼의 데이터를 선택
@@ -74,8 +82,8 @@ def get_player(user=Depends(get_current_user)):
 
 @app.post("/player")
 def save_player(player_data: dict, user=Depends(get_current_user)):
-    # 수파베이스 연결
-    client = make_supabase_client()
+    # 수파베이스 연결 (로그인한 사용자 권한)
+    client = make_user_supabase_client(user["token"])
 
     # upsert vs update와의 차이점: 넘겨주지 않은 데이터는 null이 아니라 기존것을 쓴다.
     client.table("player_data").upsert({
